@@ -1,43 +1,58 @@
-# Handwritten Digits Classification
+Dataset & Data Exploration
+ used the UCI Optical Recognition of Handwritten Digits Dataset, which contains 5,620 samples across 10 classes, from 0 to 9.
 
-## Project Objective
+Each image is an 8 × 8 grayscale image, represented by 64 features, with pixel values ranging from 0 to 16.
+Each sample has a label representing the correct digit and a split column identifying the original training and testing data.
+[04_]
+We reshaped the 64 features into 8 × 8 images to visualize sample digits.
+[ 01 02 03]
+To understand our data, we used:
+- A Histogram to visualize pixel intensity distribution.
+- A Correlation Matrix to understand relationships between features.
+- A Class Distribution Chart to check whether the dataset is balanced.
+The dataset is approximately balanced, so we did not need oversampling or undersampling.
 
-Classify 8 × 8 grayscale handwritten digit images (classes `0`–`9`) across two complementary machine learning studies:
-1. **Classification & Ensemble Learning:** Compare three distinct supervised classifiers and combine them using equal-weight **Soft Voting**.
-2. **Optimization Algorithms from Scratch:** Implement and compare five first-order gradient optimization algorithms with momentum mechanisms in pure **NumPy** on a shared **Softmax Regression** architecture.
-
----
-
-## Dataset Description and Citation
-
-- **Source:** E. Alpaydin and C. Kaynak (1998), *Optical Recognition of Handwritten Digits*, UCI Machine Learning Repository. DOI: [10.24432/C50P49](https://doi.org/10.24432/C50P49) (License: CC BY 4.0).
-- **File:** `Dataset/UCI_Handwritten_Digits.csv`
-- **Samples:** `5,620` total (`3,823` official training pool + `1,797` official holdout test set)
-- **Features:** `64` pixel intensities (`pixel_0`–`pixel_63`, integer range `0`–`16`), normalized by dividing by `16.0` into `[0.0, 1.0]`. The `split` column is never used as an input feature.
-- **Classes:** `10` balanced digit classes (`0` through `9`).
-- **Validation Protocol:** The official training pool (`3,823`) is stratified with `random_state=42` (`80% / 20%`) into `3,058` fitting samples and `765` validation samples. All hyperparameter and learning-rate selection uses the validation set only; the `1,797` official test samples remain untouched until final evaluation.
-
----
+Finally, we checked for missing values, duplicates, and 
+overlapping images between training and testing data.
+therefore, no data cleaning was required for these issues."
 
 ## Classification Models & Ensemble Learning
+1. Base Models
+We used three supervised machine learning models:
 
-All three base models are trained in `Ensemble_Learning/Ensemble_Learning.ipynb` and selected by maximizing validation Macro F1-Score (tie-breaking by lower validation Log Loss):
-- **SVM with RBF Kernel:** `C=1`, `gamma=0.05`, `probability=True`, `random_state=42`
-- **Multinomial Logistic Regression:** `C=1`, `solver='lbfgs'`, `max_iter=2000`
-- **Decision Tree Classifier:** `max_depth=12`, `min_samples_leaf=4`, `random_state=42`
-- **Soft Voting Ensemble:** Equal-weight probability averaging across all three fitted classifiers:
-  $$P_{\text{vote}}(y=c \mid x) = \frac{1}{3}\left(P_{\text{SVM}} + P_{\text{LR}} + P_{\text{DT}}\right)$$
+1-SVM with RBF Kernel: Finds the best decision boundary between different classes and handles nonlinear relationships.
 
----
+2-Multinomial Logistic Regression: it calculate the score from pixel features, using softmax to turn score to probability 
 
+3-Decision Tree : it starts from a root node, selects the most useful feature to split the data, and continues creating branches until reaching a leaf node that provides the final prediction.
+
+Results-Confusion_Matrices.png
+
+
+##Ensemple learning 
+Reaults-soft_voting_workflow
+After training the three models, we applied **Equal-Weight Soft Voting**. We collected the predicted probabilities from each model, calculated the average probability for each class, and finally selected the class with the highest average probability using **Argmax**.
+
+
+--
 ## Five Optimization Algorithms
-
-Implemented from scratch in NumPy in `Optimization/` on an identical unregularized Softmax Regression model (seeded Gaussian weights $\mathcal{N}(0, 0.01^2)$, zero biases, `40` epochs, validation-selected learning rate):
-1. **GD with Momentum** (`01_GD_Momentum.ipynb`) — Full batch (`3,058`), momentum $\beta = 0.9$, `40` updates.
-2. **SGD with Momentum** (`02_SGD_Momentum.ipynb`) — Stochastic (`1` sample/update), momentum $\beta = 0.9$, `122,320` updates.
-3. **Mini-Batch GD with Momentum** (`03_MiniBatch_GD_Momentum.ipynb`) — Mini-batch (`64`), momentum $\beta = 0.9$, `1,920` updates.
-4. **RMSProp with Momentum** (`04_RMSProp_Momentum.ipynb`) — Mini-batch (`64`), squared-gradient decay $\rho = 0.9$, explicit momentum $\beta = 0.9$, `1,920` updates.
-5. **Adam** (`05_Adam.ipynb`) — Mini-batch (`64`), internal momentum via bias-corrected first moment ($\beta_1 = 0.9$) and second moment ($\beta_2 = 0.999$), `1,920` updates.
+After completing the classification models and combining them using Soft Voting, we moved to the second part of our project: Optimization Algorithms.
+In this part, we aimed to study how different optimization methods affect the training process and the performance of a classification model.
+We selected Softmax Regression as our fixed classification model for three main reasons.
+First, it is suitable for multi-class classification because our dataset contains ten classes, representing digits from 0 to 9.
+Second, it converts the model's scores into probabilities using the Softmax function.
+Finally, it supports gradient-based optimization, which allows us to train the model using different optimization algorithms.
+**To ensure a fair comparison, we kept the dataset, features, and Softmax Regression model fixed across all experiments.
+The only component we changed was the optimization algorithm, allowing us to study its effect on the training process and model performance.
+We used Gradient Descent to minimize the loss function by calculating gradients and updating the model's weights in the direction that reduces the error.
+We also selected a suitable learning rate to control the size of each update and ensure stable training.
+After preparing the model and the optimization process, we implemented five different optimization algorithms:
+1. GD with Momentum.
+2. SGD with Momentum.
+3. Mini-Batch GD with Momentum.
+4. RMSProp with Momentum.
+5. Adam.
+Our goal was to compare their effects on the training process and the final model performance.
 
 ---
 
